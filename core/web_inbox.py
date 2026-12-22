@@ -516,6 +516,7 @@ class WebInbox:
         self._locks: dict[str, asyncio.Lock] = {}
         self._runner: aiohttp_web.AppRunner | None = None
         self._site: aiohttp_web.TCPSite | None = None
+        self._bridge_worker: typing.Any = None
 
     @property
     def identities(self) -> list[WebIdentity]:
@@ -880,11 +881,28 @@ class WebInbox:
             return {"ok": True, "ticket": _normalize_ticket(updated) if updated else None}
 
     async def start(self) -> None:
-        """Start the aiohttp server when enabled in the bot configuration."""
+        """Start the aiohttp server and/or MongoDB bridge when enabled."""
+        if self.bot.config.get("web_bridge_enabled") and self._bridge_worker is None:
+            from core.web_bridge import WebBridgeWorker
+
+            raw_poll = self.bot.config.get("web_bridge_poll_seconds")
+            try:
+                poll_seconds = 0.75 if raw_poll in (None, "") else float(raw_poll)
+                if poll_seconds < 0.2 or poll_seconds > 30:
+                    raise ValueError
+            except (TypeError, ValueError):
+                logger.warning(
+                    "Invalid WEB_BRIDGE_POLL_SECONDS=%r; falling back to 0.75s.", raw_poll
+                )
+                poll_seconds = 0.75
+            self._bridge_worker = WebBridgeWorker(self, poll_seconds=poll_seconds)
+            await self._bridge_worker.start()
+
         if self._site is not None:
             return
         if not self.bot.config.get("web_api_enabled"):
-            logger.info("Web inbox is disabled (set WEB_API_ENABLED=true to turn it on).")
+            if self._bridge_worker is None:
+                logger.info("Web inbox is disabled (set WEB_API_ENABLED=true to turn it on).")
             return
 
         try:
@@ -930,6 +948,9 @@ class WebInbox:
         )
 
     async def stop(self) -> None:
+        if self._bridge_worker is not None:
+            await self._bridge_worker.stop()
+            self._bridge_worker = None
         if self._runner is not None:
             await self._runner.cleanup()
         self._runner = None

@@ -1,0 +1,18 @@
+aiohttp~=3.13.2
+colorama~=0.4.6
+emoji~=2.8.0
+isodate~=0.6.0
+motor>=3.7.0
+natural~=0.2.0
+parsedatetime~=2.6
+python-dateutil~=2.8.1
+python-dotenv~=1.0.0
+uvloop~=0.21.0; sys_platform != "win32"
+requests>=2.32.0
+attrs~=23.1.0
+strenum
+discord-py~=2.6.3
+setuptools>=69.0.3
+packaging>=24.1
+lottie>=0.7.2
+boto3>=1.26.0

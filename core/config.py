@@ -235,6 +235,9 @@ class ConfigManager:
         "web_api_host": "127.0.0.1",
         "web_api_port": 8080,
         "web_api_tokens": [],
+        # MongoDB action bridge for running the web inbox separately from the bot
+        "web_bridge_enabled": False,
+        "web_bridge_poll_seconds": 0.75,
     }
 
     colors = {
@@ -306,6 +309,7 @@ class ConfigManager:
         "thread_creation_menu_embed_large_image",
         # web inbox
         "web_api_enabled",
+        "web_bridge_enabled",
     }
 
     enums = {

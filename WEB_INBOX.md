@@ -324,6 +324,43 @@ server {
 
 Consider adding proxy-level rate limiting and an IP allowlist for the agent API. The built-in server has no rate limiter of its own.
 
+## Split hosting (hosted bot + local web server)
+
+If your Discord bot host does not expose an inbound HTTP port, run the bot on the host with the MongoDB action bridge enabled and run the web inbox locally on your machine. Both processes connect to the same MongoDB `CONNECTION_URI`.
+
+1. **On the bot host (`.env`):**
+
+   ```dotenv
+   TOKEN=your_discord_bot_token
+   GUILD_ID=your_server_id
+   OWNERS=your_discord_user_id
+   CONNECTION_URI=mongodb+srv://...
+   DISABLE_AUTOUPDATES=true
+   WEB_API_ENABLED=false
+   WEB_BRIDGE_ENABLED=true
+   WEB_BRIDGE_POLL_SECONDS=0.75
+   ```
+
+   Start the bot with `python bootstrap.py` (which installs `requirements.txt` automatically if packages are missing, then runs `bot.py`).
+
+2. **On your local machine (`.env.local`):**
+
+   ```dotenv
+   CONNECTION_URI=mongodb+srv://...
+   GUILD_ID=your_server_id
+   WEB_API_HOST=127.0.0.1
+   WEB_API_PORT=8080
+   WEB_API_TOKENS='[{"name":"triage-agent","token":"...","permissions":["reply","note","close"]}]'
+   ```
+
+   Start the local web inbox:
+
+   ```console
+   $ python scripts/run_local_web_inbox.py
+   ```
+
+   The local web server reads tickets from `logs`, queues replies/notes/closes in `web_actions` for the hosted bot to execute through the normal `Thread` methods, and tracks the hosted bot's heartbeat in `web_bridge_status`. `WEB_API_TOKENS` never leaves your local machine and is never stored in MongoDB.
+
 ## Docker Compose
 
 The included `docker-compose.yml` builds this fork locally, loads `.env`, and publishes the inbox on host loopback only:
