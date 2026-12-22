@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>OpenModmail Inbox</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%235bd6b0'/%3E%3Cpath d='M14 22h36v22H14z' fill='none' stroke='%230b1016' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M14 24l18 13 18-13' fill='none' stroke='%230b1016' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <section id="login-view" class="login-view" hidden>
+    <form id="login-form" class="login-card" autocomplete="off">
+      <div class="brand brand-large">
+        <span class="brand-mark" aria-hidden="true">✉</span>
+        <span>OpenModmail <span class="brand-sub">Inbox</span></span>
+      </div>
+      <h1>Agent inbox</h1>
+      <p class="login-copy">Paste an agent token to open the shared ticket queue. The token stays in this browser tab.</p>
+      <label class="field-label" for="token-input">Agent token</label>
+      <input id="token-input" class="input" type="password" name="token" placeholder="Paste token" autocomplete="off" spellcheck="false" required>
+      <p id="login-error" class="form-error" role="alert" hidden></p>
+      <button id="login-btn" class="btn btn-primary btn-block" type="submit">Open inbox</button>
+      <p class="login-foot">Replies are sent through your Discord modmail bot. Keep this address private.</p>
+    </form>
+  </section>
+
+  <div id="app-view" class="app" hidden>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">✉</span>
+        <span>OpenModmail <span class="brand-sub">Inbox</span></span>
+      </div>
+      <div class="topbar-right">
+        <span id="identity-chip" class="identity-chip" title="Connected agent"></span>
+        <button id="refresh-btn" class="btn btn-ghost" type="button" title="Refresh tickets">Refresh</button>
+        <button id="logout-btn" class="btn btn-ghost" type="button">Sign out</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="sidebar" id="sidebar" aria-label="Ticket queue">
+        <div class="filters" role="group" aria-label="Filter tickets">
+          <button class="filter-btn" type="button" data-status="awaiting_reply">Needs reply</button>
+          <button class="filter-btn" type="button" data-status="open">Open</button>
+          <button class="filter-btn" type="button" data-status="closed">Closed</button>
+          <button class="filter-btn" type="button" data-status="all">All</button>
+        </div>
+        <form id="search-form" class="search-form" role="search">
+          <input id="search-input" class="input search-input" type="search" placeholder="Search name, key or message" autocomplete="off" aria-label="Search tickets">
+        </form>
+        <div id="ticket-list" class="ticket-list" aria-label="Tickets"></div>
+        <div id="list-footer" class="list-footer"></div>
+      </aside>
+
+      <main class="main" id="main">
+        <section id="empty-state" class="empty-state">
+          <div class="empty-icon" aria-hidden="true">✉</div>
+          <h2>Pick a ticket to start</h2>
+          <p>Choose a conversation on the left, or wait for someone to write in. The queue refreshes on its own.</p>
+        </section>
+
+        <section id="ticket-view" class="ticket-view" hidden>
+          <header class="ticket-header">
+            <button id="back-btn" class="btn btn-ghost back-btn" type="button">← Tickets</button>
+            <div class="ticket-title-wrap">
+              <h1 id="ticket-title"></h1>
+              <div id="ticket-meta" class="ticket-meta"></div>
+            </div>
+            <div class="ticket-actions">
+              <span id="ticket-state" class="badge"></span>
+              <button id="close-btn" class="btn btn-danger-ghost" type="button" hidden>Close ticket</button>
+            </div>
+          </header>
+
+          <div id="closed-banner" class="closed-banner" hidden></div>
+
+          <div id="close-panel" class="close-panel" hidden>
+            <label class="field-label" for="close-message">Closing message for the user <span class="optional">optional</span></label>
+            <textarea id="close-message" class="input textarea" rows="2" maxlength="2000" placeholder="Leave empty to use the bot's default closing message"></textarea>
+            <div class="close-options">
+              <label class="check"><input id="close-silent" type="checkbox"> <span>Close silently, do not message the user</span></label>
+              <div class="close-actions">
+                <button id="close-cancel" class="btn btn-ghost" type="button">Cancel</button>
+                <button id="close-confirm" class="btn btn-danger" type="button">Confirm close</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="messages" class="messages" aria-live="polite"></div>
+
+          <div id="composer" class="composer">
+            <div class="composer-tabs" role="tablist" aria-label="Message type">
+              <button id="mode-reply" class="mode-btn" type="button" role="tab" data-mode="reply">Reply to user</button>
+              <button id="mode-note" class="mode-btn" type="button" role="tab" data-mode="note">Internal note</button>
+            </div>
+            <textarea id="reply-input" class="input textarea composer-input" rows="3" maxlength="2000" placeholder="Write a reply…" aria-label="Message"></textarea>
+            <div class="composer-bar">
+              <div class="composer-options">
+                <label id="opt-anonymous-wrap" class="check"><input id="opt-anonymous" type="checkbox"> <span>Anonymous</span></label>
+                <label id="opt-plain-wrap" class="check"><input id="opt-plain" type="checkbox"> <span>Plain text instead of embed</span></label>
+                <span id="note-hint" class="note-hint" hidden>Notes stay inside Discord and are never sent to the user.</span>
+              </div>
+              <div class="composer-send">
+                <span id="char-count" class="char-count">0 / 2000</span>
+                <button id="send-btn" class="btn btn-primary" type="button">Send reply</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -45,6 +45,7 @@ from core.models import (
 from core.thread import Thread, ThreadManager
 from core.time import human_timedelta
 from core.utils import extract_forwarded_content, human_join, normalize_alias, parse_alias, truncate, tryint
+from core.web_inbox import WebInbox
 
 logger = getLogger(__name__)
 
@@ -87,6 +88,7 @@ class ModmailBot(commands.Bot):
         self._started = False
 
         self.threads = ThreadManager(self)
+        self.web_inbox = WebInbox(self)
         self._message_queues = {}  # User ID -> asyncio.Queue for message ordering
 
         log_dir = os.path.join(temp_dir, "logs")
@@ -233,6 +235,7 @@ class ModmailBot(commands.Bot):
                     logger.info("Starting bot without presence intent.")
 
                 try:
+                    await self.web_inbox.start()
                     await self.start(self.token)
                 except discord.PrivilegedIntentsRequired:
                     logger.critical(
@@ -243,6 +246,7 @@ class ModmailBot(commands.Bot):
                 except Exception:
                     logger.critical("Fatal exception", exc_info=True)
                 finally:
+                    await self.web_inbox.stop()
                     if self.session:
                         await self.session.close()
                     if not self.is_closed():

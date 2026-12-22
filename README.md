@@ -38,6 +38,11 @@ logs for this fork.
   * Searchable by text queries using `?logs search`.
   * **S3 Attachment Archival:** Archive message attachments to durable S3 storage to preserve access beyond Discord's URL expiration (~7 days). Supports AWS S3 and S3-compatible services.
 
+* **Built-in Web Inbox and Agent API:**
+  * Browser inbox for human moderators and a bearer-token JSON API for AI assistants or scripts.
+  * Reads the bot's existing ticket logs and sends replies, notes, and closes through the normal Discord bot flow.
+  * Disabled by default and binds to `127.0.0.1`. See [WEB_INBOX.md](WEB_INBOX.md).
+
 * **Robust implementation:**
   * Schedule tasks in human time, e.g. `?close in 2 hours silently`.
   * Editing and deleting messages are synced.
@@ -77,6 +82,23 @@ For most users, the latest tag is recommended and will be updated to point to st
 Images with '-supportutils' include a fixed version of the supportutils package, used by a number of plugins.
 Images with '-pip' include pip installed into the virtual environment, which is required for some plugins. It is not currently included by default
     
+## Web inbox and agent API
+
+This fork includes an optional web inbox served by the bot itself. Agents can read tickets, reply to users, add internal notes, and (with explicit permission) close tickets from a browser or over a small JSON API. Discord stays the gateway: every action runs through the bot's existing `Thread` code and is logged like a normal staff action.
+
+Enable it in `.env`:
+
+```dotenv
+WEB_API_ENABLED=true
+WEB_API_HOST=127.0.0.1
+WEB_API_PORT=8080
+WEB_API_TOKENS='[{"name":"triage-agent","token":"<generated-token>","permissions":["reply","note"]}]'
+```
+
+Generate tokens with `python scripts/create_web_token.py --name triage-agent`. Then open `http://127.0.0.1:8080/` or call the API with `Authorization: Bearer <token>`.
+
+See [WEB_INBOX.md](WEB_INBOX.md) for the full setup guide, token options, API reference, HTTPS reverse proxy examples, and limitations.
+
 ## Plugins
 
 Modmail supports the use of third-party plugins to extend or add functionalities to the bot.

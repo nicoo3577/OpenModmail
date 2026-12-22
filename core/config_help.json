@@ -1632,5 +1632,54 @@
       "Useful for organizing archived attachments within a larger S3 bucket.",
       "See also: `s3_enabled`, `s3_bucket`."
     ]
+  },
+  "web_api_enabled": {
+    "default": "`False`",
+    "description": "Turn on the built-in web inbox and agent HTTP API, served by the bot on the configured host and port.",
+    "examples": [
+      "`WEB_API_ENABLED=true` in `.env`"
+    ],
+    "notes": [
+      "This configuration can only be set through `.env` file or environment (config) variables.",
+      "Requires at least one valid entry in `web_api_tokens`.",
+      "The inbox binds to `127.0.0.1` by default. Put it behind an HTTPS reverse proxy before exposing it remotely.",
+      "See `WEB_INBOX.md` for setup, token generation, and the API reference."
+    ]
+  },
+  "web_api_host": {
+    "default": "`127.0.0.1`",
+    "description": "Address the web inbox listens on.",
+    "examples": [
+      "`WEB_API_HOST=127.0.0.1` in `.env`"
+    ],
+    "notes": [
+      "This configuration can only be set through `.env` file or environment (config) variables.",
+      "Keep the default loopback address when a reverse proxy runs on the same host.",
+      "Use `0.0.0.0` only inside a container or a private network."
+    ]
+  },
+  "web_api_port": {
+    "default": "`8080`",
+    "description": "TCP port the web inbox listens on.",
+    "examples": [
+      "`WEB_API_PORT=8080` in `.env`"
+    ],
+    "notes": [
+      "This configuration can only be set through `.env` file or environment (config) variables.",
+      "Must be a number between 0 and 65535."
+    ]
+  },
+  "web_api_tokens": {
+    "default": "`[]`",
+    "description": "JSON list of API token entries. Each entry has a unique `name`, a `token` of at least 16 characters, optional `discord_user_id`, and optional `permissions` (`reply`, `note`, `close`). Permissions default to `reply` and `note`.",
+    "examples": [
+      "`python scripts/create_web_token.py --name triage-agent`"
+    ],
+    "notes": [
+      "This configuration can only be set through `.env` file or environment (config) variables and is never stored in MongoDB.",
+      "Tokens without `discord_user_id` reply under their token name with the bot's avatar.",
+      "Tokens with `discord_user_id` reply as that Discord member, who must be in the staff server.",
+      "Restart the bot after adding or removing tokens."
+    ]
   }
 }

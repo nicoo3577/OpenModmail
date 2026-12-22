@@ -230,6 +230,11 @@ class ConfigManager:
         "discord_log_level": "INFO",
         # data collection
         "data_collection": True,
+        # web inbox and agent API (env only, never stored in MongoDB)
+        "web_api_enabled": False,
+        "web_api_host": "127.0.0.1",
+        "web_api_port": 8080,
+        "web_api_tokens": [],
     }
 
     colors = {
@@ -299,6 +304,8 @@ class ConfigManager:
         "thread_creation_menu_selection_log",
         "thread_creation_menu_precreate_channel",
         "thread_creation_menu_embed_large_image",
+        # web inbox
+        "web_api_enabled",
     }
 
     enums = {
